@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wycena foto i film</title>
+<meta name="claude:search" content="Interaktywna wycena fotografii i filmu ślubnego dla Pary Młodej, za hasłem. Zestawy, ekipa, czas reportażu, długość filmu, teledysk, zwiastun, rolki, zdjęcia z retuszem lub bez, sesje, atrakcje z cenami za sztukę i pamiątki, a suma przelicza się od razu. Przy każdej usłudze wskazówka ze zdjęciem: na czym polega i co da parze. Tryb rabatów do zmiany cen przy kliencie. Konfigurator pakietu ślubnego, cennik foto i wideo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@400;600&display=swap">
+<style>
+/* VOICE   occasion, calm and elegant: a working offer a couple clicks through
+   IDEA    a printed wedding offer card you tick like a menu, the sum at its foot
+   PICTURE the live total in large serif with a bar of what it is made of, beside the choices
+   COLOUR  white paper, ink #141618 as on the studio site, warm greys; deep green only for discounts
+   TYPE    Playfair Display + Lato, the studio site's own pair
+   LAYOUT  laptop: choices left, sticky total card right; phone: title, sets, choices, slim total bar */
+:root{color-scheme:light;--bg:#fff;--ink:#141618;--mute:#63666b;--line:#e4e3e0;--soft:#f5f4f2;--on:#fff;--ok:#1c6b44;--okbg:#e6f1ea}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lato,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,.serif{font-family:"Playfair Display",Georgia,serif;font-weight:400;letter-spacing:-.015em;line-height:1.08;margin:0}
+h3{margin:0;font-size:17px;font-weight:700;line-height:1.3}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+#gate{min-height:100svh;display:grid;place-items:center;padding:24px 16px}
+.gate-box{width:min(440px,100%)}
+.rings{width:120px;height:72px;display:block;margin-bottom:22px}
+.gate-box h1{font-size:clamp(34px,7vw,46px)}
+.gate-box p{color:var(--mute);margin:12px 0 0}
+.gate-box input{width:100%;min-height:50px;font-size:16px;padding:10px 14px;border:1px solid #c9c8c4;border-radius:4px;background:#fff;margin:20px 0 10px}
+.err{color:#b42318;min-height:1.5em;font-size:14px;margin:6px 0 0}
+.ownbar{background:var(--ink);color:var(--on);font-size:14px}
+.ownbar-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-block:10px}
+.ownbar-btn{min-height:36px;padding:0 14px;border:1px solid #6b6e73;border-radius:4px;background:none;color:var(--on);font-size:14px}
+.top{padding:clamp(28px,5vw,60px) 0 26px;border-bottom:1px solid var(--line)}
+.top-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end}
+.studio{font-size:15px;margin:0 0 14px;color:var(--mute)}
+.top h1{font-size:clamp(36px,5.2vw,54px);text-wrap:balance}
+.lead{margin:14px 0 0;max-width:62ch;color:var(--mute);font-weight:300;font-size:17px}
+.kontakt{font-size:15px;text-align:right;line-height:1.8;white-space:nowrap}
+.kontakt a{text-decoration:none;border-bottom:1px solid var(--line)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:clamp(24px,4vw,56px);align-items:start;padding-block:28px 120px}
+.sec{padding:26px 0;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0;padding-top:4px}
+.sec-head{margin-bottom:6px}
+.sec-head h2{font-size:30px}
+.sec-head p{margin:6px 0 0;color:var(--mute);font-size:15px;max-width:62ch}
+.pakiety{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.pak{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px;border:1px solid var(--line);background:var(--bg);border-radius:6px;min-height:168px;transition:border-color .15s}
+.pak:hover{border-color:var(--ink)}
+.pak[aria-pressed=true]{background:var(--ink);color:var(--on);border-color:var(--ink)}
+.pak-znak{font-size:12px;min-height:1.4em;color:var(--mute)}
+.pak-nazwa{font-size:22px}
+.pak-opis{font-size:13px;color:var(--mute);flex:1;line-height:1.45}
+.pak[aria-pressed=true] .pak-znak,.pak[aria-pressed=true] .pak-opis{color:#c8c9cb}
+.pak-cena{font-weight:700;white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:8px 15px;border:1px solid var(--line);background:var(--bg);border-radius:4px;font-size:15px;transition:background .15s,color .15s}
+.seg button:hover{border-color:var(--ink)}
+.seg button[aria-checked=true]{background:var(--ink);color:var(--on);border-color:var(--ink)}
+.seg-zakres button{font-size:17px;padding:10px 22px}
+.item{border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto 112px;grid-template-areas:"txt ctl price";gap:8px 18px;align-items:center;padding:14px 0}
+.row.wybor,.row.suwak{grid-template-columns:minmax(0,1fr) 112px;grid-template-areas:"txt price" "ctl ctl"}
+.txt{grid-area:txt}.ctl{grid-area:ctl}
+.price{grid-area:price;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.price.off{color:var(--mute);font-weight:400}
+.price .old{display:block;font-size:13px;font-weight:400;color:var(--mute);text-decoration:line-through}
+.price .new{color:var(--ok)}
+.pedit{border:0;border-bottom:1px dashed #8d9094;background:none;padding:2px 6px;margin:-2px -6px;border-radius:4px 4px 0 0;text-align:inherit;font-weight:inherit;color:inherit;cursor:text}
+.pedit:hover{background:var(--soft)}
+.pin{width:104px;min-height:40px;text-align:right;font-weight:700;padding:4px 8px;border:1px solid var(--ink);border-radius:4px;background:#fff}
+.opis{margin:2px 0 0;color:var(--mute);font-size:14px;line-height:1.45}
+.info-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;margin-top:4px;padding:2px 0;border:0;background:none;font-size:14px;font-weight:700;text-decoration:underline;text-decoration-color:#b5b7ba;text-underline-offset:3px}
+.info-btn svg{width:16px;height:16px;flex:none}
+.info-btn[aria-expanded=true]{text-decoration-color:currentColor}
+.info{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start;background:var(--soft);border-radius:8px;padding:16px;margin:0 0 16px;scroll-margin:24px 0 96px}
+.info.bez{grid-template-columns:minmax(0,1fr)}
+.info:not([hidden]){animation:wjazd .22s ease-out}
+@keyframes wjazd{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.info-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#e7e6e2}
+.info-img.pion{aspect-ratio:3/4;object-position:50% 20%}
+.info-co{margin:0;font-size:15px;line-height:1.55}
+.info-l{margin:12px 0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.info-da{list-style:none;margin:0;padding:0;font-size:15px}
+.info-da li{position:relative;padding:3px 0 3px 22px}
+.info-da li::before{content:"";position:absolute;left:3px;top:.62em;width:10px;height:5px;border-left:1.8px solid var(--ok);border-bottom:1.8px solid var(--ok);transform:rotate(-45deg)}
+.info-kadry{margin:0;padding-left:24px;columns:2 140px;column-gap:18px;font-size:14px;line-height:1.45}
+.info-kadry li{break-inside:avoid;padding:2px 0}
+.notka{margin:10px 0 0;padding:2px 0 2px 12px;border-left:2px solid var(--line);color:var(--mute);font-size:14px;line-height:1.5;max-width:68ch}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:4px}
+.step button{width:44px;height:44px;border:0;background:none;font-size:20px;line-height:1}
+.step button:disabled{opacity:.3;cursor:default}
+.step output{min-width:2.4em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.tog{width:58px;height:44px;border:0;background:none;position:relative;padding:0}
+.tog::before{content:"";position:absolute;left:2px;right:2px;top:7px;height:30px;border-radius:30px;background:var(--soft);border:1px solid #d3d2ce;transition:background .2s}
+.tog span{position:absolute;top:11px;left:8px;width:22px;height:22px;border-radius:50%;background:#9a9c9f;transition:transform .2s}
+.tog[aria-checked=true]::before{background:var(--ink);border-color:var(--ink)}
+.tog[aria-checked=true] span{transform:translateX(20px);background:var(--on)}
+.slide{display:flex;align-items:center;gap:16px}
+.slide input{flex:1;-webkit-appearance:none;appearance:none;height:44px;background:transparent;margin:0}
+.slide input::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--ink) var(--p,50%),var(--line) var(--p,50%))}
+.slide input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+.slide input::-moz-range-track{height:4px;border-radius:4px;background:var(--line)}
+.slide input::-moz-range-progress{height:4px;border-radius:4px;background:var(--ink)}
+.slide input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+.slide output{min-width:5.6em;text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px;padding:24px;background:var(--bg)}
+.sum-l{margin:0;color:var(--mute);font-size:14px}
+.was{margin:8px 0 -4px;font-size:14px;color:var(--mute)}
+.was s{margin-left:6px;font-variant-numeric:tabular-nums}
+.total{font-size:clamp(42px,4.4vw,56px);margin:6px 0 4px;white-space:nowrap}
+.rabat-info{display:inline-flex;align-items:baseline;gap:8px;margin:2px 0 10px;padding:4px 12px;border-radius:20px;background:var(--okbg);color:var(--ok);font-size:14px}
+.rabat-info b{font-variant-numeric:tabular-nums}
+.sum-note{margin:0 0 18px;color:var(--mute);font-size:13px}
+.rabcal{margin:0 0 18px;padding:12px;border:1px dashed #b5b7ba;border-radius:6px;font-size:14px}
+.rabcal label{display:block;font-weight:700;margin-bottom:6px}
+.rabcal input{width:100%;min-height:40px;padding:4px 10px;border:1px solid #c9c8c4;border-radius:4px;font-weight:700;background:#fff}
+.bar{display:flex;height:12px;border-radius:12px;overflow:hidden;background:var(--line);gap:2px}
+.bar i{display:block;height:100%;transition:width .3s}
+.legend{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13px}
+.legend li{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.legend b{margin-left:auto;font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.box{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.box summary{cursor:pointer;font-weight:700;padding:4px 0}
+.box ul{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
+.lines li{display:flex;gap:12px;justify-content:space-between;padding:3px 0}
+.lines li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.lines s{color:var(--mute);margin-right:6px}
+.lines .nowa,.lines li.rab span:last-child{color:var(--ok);font-weight:700}
+.lines li.zero span:last-child{color:var(--mute)}
+.incl li{position:relative;padding:2px 0 2px 20px;color:var(--mute)}
+.incl li::before{content:"";position:absolute;left:3px;top:.6em;width:9px;height:4px;border-left:1.6px solid var(--ink);border-bottom:1.6px solid var(--ink);transform:rotate(-45deg)}
+.acts{display:grid;gap:8px;margin-top:20px}
+.acts-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts-2 .btn{padding:0 10px;letter-spacing:.04em}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border-radius:4px;border:1px solid var(--ink);background:var(--ink);color:var(--on);font-weight:700;font-size:14px;letter-spacing:.08em;text-decoration:none;text-align:center}
+.btn-o{background:transparent;color:var(--ink)}
+.status{min-height:1.4em;font-size:13px;margin:8px 0 0;color:var(--mute)}
+.fine{font-size:13px;color:var(--mute);margin:10px 0 0}
+.foot{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:14px}
+.mbar{display:none}
+/* karta wyceny: na ekranie ukryta; drukuje się zamiast strony, a html2pdf rysuje z niej plik PDF */
+.druk{display:none}
+.karta{color:#141618;background:#fff;font:10.5pt/1.5 Lato,"Helvetica Neue",Arial,sans-serif}
+.karta-pdf{padding:0 2mm} /* html2pdf ucina litery równo przy brzegu, więc w pliku dajemy im 2 mm zapasu */
+.d-head{border-bottom:1px solid #141618;padding-bottom:10pt;margin-bottom:12pt}
+.d-studio{margin:0 0 4pt;color:#63666b;font-size:10pt}
+.d-tytul{font-size:26pt}
+.d-meta{margin:6pt 0 0;color:#63666b;font-size:9.5pt}
+.d-th,.d-tr{display:flex;justify-content:space-between;align-items:baseline;gap:16pt}
+.d-th{font-size:8.5pt;letter-spacing:.08em;text-transform:uppercase;color:#63666b;font-weight:700;border-bottom:1px solid #c9c8c4;padding-bottom:4pt}
+.d-tr{padding:4pt 0;border-bottom:1px solid #e4e3e0;break-inside:avoid}
+.d-c{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.d-tr s{color:#63666b;margin-right:6pt}
+.d-nowa,.d-rab .d-c,.d-rabat span:last-child{color:#1c6b44;font-weight:700}
+.d-zero .d-c{color:#63666b}
+.d-sumy{width:62%;margin:12pt 0 0 auto;break-inside:avoid}
+.d-sumy p{display:flex;justify-content:space-between;gap:12pt;margin:2pt 0}
+.d-sumy s{color:#63666b}
+.d-sumy .d-razem{border-top:1px solid #141618;margin-top:6pt;padding-top:6pt;align-items:baseline;font-size:12pt}
+.d-razem b{font-family:"Playfair Display",Georgia,serif;font-weight:400;font-size:22pt;white-space:nowrap}
+.d-incl{margin-top:16pt;break-inside:avoid}
+.d-incl h2{font:700 8.5pt Lato,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#63666b;margin:0 0 4pt}
+.d-incl ul{margin:0;padding-left:14pt;columns:2;column-gap:22pt;font-size:9.5pt}
+.d-foot{margin-top:18pt;padding-top:8pt;border-top:1px solid #e4e3e0;color:#63666b;font-size:9pt;break-inside:avoid}
+@media print{
+@page{size:A4;margin:14mm 16mm}
+html,body{background:#fff}
+#gate,#app{display:none!important}
+.druk{display:block!important}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:1000px){
+.layout{grid-template-columns:minmax(0,1fr);padding-bottom:40px}
+.sum{position:static;max-height:none;overflow:visible}
+.pakiety{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,16px) max(10px,env(safe-area-inset-bottom));background:var(--ink);color:var(--on)}
+.mbar b{font-family:"Playfair Display",Georgia,serif;font-weight:400;font-size:24px;margin-left:8px;white-space:nowrap}
+.mbar a{font-weight:700;font-size:14px;letter-spacing:.06em;white-space:nowrap;min-height:44px;display:flex;align-items:center}
+.app-on{padding-bottom:72px}
+}
+@media (max-width:600px){
+.top-grid{grid-template-columns:minmax(0,1fr)}
+.kontakt{text-align:left}
+.pak{min-height:0}
+.row,.row.licznik,.row.przelacznik{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"txt ctl" "price ctl"}
+.row.wybor,.row.suwak{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"txt price" "ctl ctl"}
+.row.licznik .price,.row.przelacznik .price{text-align:left}
+.row.licznik .price .old,.row.przelacznik .price .old{display:inline;margin-right:6px}
+.seg button{flex:1 1 auto}
+.total{font-size:46px}
+.info{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px}
+.info-img{aspect-ratio:16/9}
+.info-img.pion{aspect-ratio:1/1}
+}
+</style>
+</head>
+<body>
+<div id="gate">
+  <form class="gate-box" id="gateForm">
+    <svg class="rings" viewBox="0 0 120 72" aria-hidden="true"><circle cx="46" cy="42" r="25" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="74" cy="42" r="25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M68 15 L74 7 L80 15 L74 20 Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    <p class="studio" id="gStudio"></p>
+    <h1>Strefa Pary Młodej</h1>
+    <p>Wpiszcie hasło, które od nas dostaliście, i skomponujcie swój dzień.</p>
+    <label for="haslo" class="studio" style="display:block;margin:20px 0 -14px">Hasło</label>
+    <input id="haslo" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit" style="width:100%">Wejdź</button>
+    <p class="err" id="gateErr" role="alert"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <div class="ownbar" id="ownbar" hidden><div class="wrap ownbar-in">
+    <span><b>Tryb rabatów.</b> Kliknij cenę przy usłudze i wpisz nową, 0 to gratis. Rabat od całości wpiszesz w podsumowaniu. Po odświeżeniu strony wracają zwykłe ceny.</span>
+    <button type="button" class="ownbar-btn" id="czyscRabaty">Usuń rabaty</button>
+  </div></div>
+
+  <header class="top"><div class="wrap top-grid">
+    <div>
+      <p class="studio" id="studio"></p>
+      <h1>Skomponujcie swój dzień</h1>
+      <p class="lead">Wybierzcie zakres i dodatki, a cena przeliczy się od razu. Przy każdej usłudze znajdziecie wskazówkę „Co Wam to da?”: krótko, na czym polega i dlaczego warto. To wycena orientacyjna: dokładną ustalimy razem po rozmowie.</p>
+    </div>
+    <div class="kontakt" id="kontakt"></div>
+  </div></header>
+
+  <div class="wrap layout">
+    <main id="wybory">
+      <section class="sec" id="sec-pakiety">
+        <div class="sec-head"><h2>Zacznijcie od zestawu</h2><p>Potem dopasujcie każdy szczegół poniżej.</p></div>
+        <div class="pakiety" id="pakiety"></div>
+      </section>
+      <section class="sec" id="sec-zakres">
+        <div class="sec-head"><h2>Zakres</h2></div>
+        <div class="seg seg-zakres" role="radiogroup" aria-label="Zakres">
+          <button type="button" role="radio" data-zakres="foto">Zdjęcia</button>
+          <button type="button" role="radio" data-zakres="film">Film</button>
+          <button type="button" role="radio" data-zakres="oba">Zdjęcia i film</button>
+        </div>
+      </section>
+      <div id="sekcje"></div>
+    </main>
+
+    <aside class="sum" id="wycena" aria-label="Wasza wycena">
+      <p class="sum-l">Wasza wycena</p>
+      <p class="was" id="was" hidden>Cena regularna<s id="wasKw"></s></p>
+      <p class="total serif" id="total" aria-live="polite"></p>
+      <p class="rabat-info" id="rabatInfo" hidden>Rabat dla Was <b id="rabatKw"></b></p>
+      <p class="sum-note" id="sumNote"></p>
+      <div class="rabcal" id="rabcalBox" hidden>
+        <label for="rabCal">Rabat od całości</label>
+        <input id="rabCal" autocomplete="off" maxlength="12" placeholder="np. 500 albo 10%">
+      </div>
+      <div class="bar" id="bar"></div>
+      <ul class="legend" id="legend"></ul>
+      <div class="acts">
+        <a class="btn" id="mail" href="#">Wyślijcie nam wycenę</a>
+        <div class="acts-2">
+          <button type="button" class="btn btn-o" id="copy">Kopiuj wycenę</button>
+          <button type="button" class="btn btn-o" id="pdf">Zapisz jako PDF</button>
+        </div>
+      </div>
+      <p class="status" id="status" role="status"></p>
+      <details class="box lines" open><summary>Co wybraliście</summary><ul id="lines"></ul></details>
+      <details class="box incl"><summary>W cenie</summary><ul id="incl"></ul></details>
+      <p class="fine" id="fineContact"></p>
+      <p class="fine">Ostateczną cenę potwierdzimy po rozmowie i sprawdzeniu terminu. Dojazd do 50 km w cenie, dalej ustalamy indywidualnie.</p>
+    </aside>
+  </div>
+
+  <footer class="foot"><div class="wrap" id="footTxt"></div></footer>
+  <div class="mbar" id="mbar"><span>Razem<b id="mtotal"></b></span><a href="#wycena">Zobaczcie wycenę</a></div>
+</div>
+<section class="druk" id="druk"></section>
+
+<script>
+{
+/* ===== USTAWIENIA: tu zmieniacie hasło, kontakt i ceny =====
+   Ceny w zł dla pary. Hasło tylko zasłania stronę: kto zajrzy w jej kod, ominie je.
+   Prawdziwą ochronę daje hasło na folder w panelu hostingu; wtedy tutaj wpiszcie haslo: ''.
+   Rabaty przy kliencie: dopiszcie do adresu strony ?rabaty (albo słowo z kluczRabatow),
+   np. pawelstec.eu/wycena/?rabaty. Wtedy każdą cenę można kliknąć i wpisać nową, 0 to gratis.
+   Bez tego dopisku ceny są tylko do odczytu. Rabaty działają do odświeżenia strony,
+   potem wracają ceny z cennika. Przycisk „Zapisz jako PDF” od razu pobiera plik PDF
+   (bibliotekę html2pdf wczytuje z cdn.jsdelivr.net dopiero po kliknięciu). Gdy się nie uda,
+   otwiera okno drukowania: tam jako drukarkę wybierzcie „Zapisz jako PDF”.
+   Wskazówki przy usługach: info.co to opis, info.da to lista korzyści, info.kadry to lista
+   przykładowych kadrów, info.foto to zdjęcie (nazwa pliku z folderZdjec albo pełny adres). */
+const U = {
+  haslo: 'wesele2027',
+  kluczRabatow: 'rabaty',  // dopisek do adresu, który włącza zmianę cen
+  studio: 'Paweł Stec · fotografia i film ślubny',
+  email: 'kontakt@pawelstec.eu',
+  telefon: '+48 531 286 142',
+  sezon: '2027',
+  folderZdjec: 'https://pawelstec.eu/wp-content/uploads/oferta/',
+  godzinyBazowe: 12,     // godziny reportażu w cenie ekipy
+  zaGodzineDluzej: 200,  // zł za każdą godzinę ponad bazę, za każdą osobę z ekipy
+  zaGodzineKrocej: 150,  // zł mniej za każdą godzinę poniżej bazy, za osobę
+  filmPodstawa: 1500,    // montaż, korekta koloru, dźwięk i dwie rolki pionowe
+  filmZaMinute: 25,      // zł za każdą minutę filmu głównego
+  zaZdjecie: 3,          // zł za zdjęcie po obróbce
+  zaRetusz: 12,          // zł dopłaty za zdjęcie z retuszem
+  ekspres: 15            // % dopłaty za ekspresową realizację
+};
+
+const odm = (n, a, b, c) => n === 1 ? a : ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) ? b : c;
+const lista = a => { a = a.filter(Boolean); return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' i ' + a[a.length - 1]; };
+const osoby = s => (s.zakres !== 'film' ? s.fotografowie : 0) + (s.zakres !== 'foto' ? s.operatorzy : 0);
+
+const SEKCJE = [
+  {id:'ekipa', tytul:'Ekipa i czas reportażu', opis:'12 godzin reportażu jest w cenie, od przygotowań do oczepin.', pozycje:[
+    {id:'fotografowie', typ:'licznik', nazwa:'Fotografowie', opis:'Drugi fotograf łapie to, co dzieje się obok: reakcje gości, detale, drugą stronę sali.', min:1, max:2, ceny:[2500,1200], wymaga:'foto',
+      linia:v => v === 1 ? 'Fotograf na cały dzień' : `${v} fotografów na cały dzień`,
+      info:{co:'Główny fotograf prowadzi opowieść o Waszym dniu. Drugi pracuje w tym samym czasie gdzie indziej: fotografuje przygotowania Pana Młodego, gdy pierwszy jest u Panny Młodej, a w kościele staje po drugiej stronie.',
+        da:['Przygotowania obojga, choć dzieją się w tym samym czasie', 'Każda ważna chwila z dwóch stron: Wy i reakcje gości', 'Więcej zdjęć gości, detali i dekoracji'], foto:'przygotowania-slubne-panna-mloda.webp'}},
+    {id:'operatorzy', typ:'licznik', nazwa:'Operatorzy kamer', opis:'Każdy operator to osobna perspektywa. Nawet przy jednym operatorze w kluczowych momentach filmuje jednocześnie do 5 kamer.', min:1, max:3, ceny:[1400], wymaga:'film',
+      linia:v => v === 1 ? 'Operator kamery na cały dzień' : `${v} operatorów kamer na cały dzień`,
+      info:{co:'Operator prowadzi kamerę przez cały dzień, a na kluczowe momenty ustawiamy dodatkowe kamery. Dzięki temu nawet przy jednym operatorze przysięgę czy pierwszy taniec nagrywa jednocześnie do 5 kamer.',
+        da:['Najważniejsze chwile z kilku stron naraz', 'Spokój: gdy ktoś zasłoni jedną kamerę, zostają ujęcia z innych', 'Drugi i trzeci operator to więcej gości, emocji i ujęć z całej sali'], foto:'ceremonia-slubna-kosciol-klatka-z-filmu-900.webp'}},
+    {id:'godziny', typ:'suwak', nazwa:'Czas reportażu', opis:'Każda godzina dłużej lub krócej zmienia cenę za każdą osobę z ekipy.', min:8, max:16, krok:1, start:12, jedn:'h',
+      kwota:(v, s) => { const d = v - U.godzinyBazowe; return d * (d > 0 ? U.zaGodzineDluzej : U.zaGodzineKrocej) * osoby(s); },
+      linia:v => `Reportaż ${v} h zamiast ${U.godzinyBazowe} h`,
+      info:{co:'W cenie jest 12 godzin, zwykle od przygotowań do oczepin. Dłuższy dzień to dopłata za każdą osobę z ekipy, krótszy obniża cenę.',
+        da:['Płacicie za tyle godzin, ile naprawdę potrzebujecie', 'Dłuższy reportaż obejmie też zabawę i atrakcje po oczepinach']}}
+  ]},
+  {id:'film', tytul:'Film', wymaga:'film', opis:'Film w 4K i dwie rolki pionowe są zawsze w cenie. W kluczowych momentach filmuje jednocześnie do 5 kamer, nawet przy jednym operatorze. Dźwięk nagrywamy z czterech źródeł sprzętem najwyższej klasy: rejestratory Tascam X8 i X6, mikrofony bezprzewodowe Hollyland i inne.', pozycje:[
+    {id:'film', typ:'suwak', nazwa:'Długość filmu głównego', opis:'Od krótkiej opowieści po kilkugodzinny film na zimowe wieczory.', min:15, max:240, krok:5, start:90, jedn:'min',
+      kwota:v => U.filmPodstawa + U.filmZaMinute * v, linia:v => `Film główny, ${v} min`,
+      info:{co:'Zmontowana opowieść o całym dniu, od przygotowań po zabawę, z dopracowanym kolorem i czystym dźwiękiem.',
+        da:['15–30 minut: esencja dnia do pokazania znajomym', '60–90 minut: cały dzień bez dłużyzn', 'Dwie godziny i więcej: pełna opowieść dla całej rodziny'], foto:'film-slubny-kadr-para-mloda-okno.webp'}},
+    {id:'teledysk', typ:'wybor', nazwa:'Teledysk', opcje:[['brak','Bez teledysku',0],['krotki','Krótki, 3–4 min',1200],['dlugi','Dłuższy, 5–7 min',1800],['fabula','Z fabułą lub Love Story',2500]],
+      info:{co:'Dynamiczny, filmowy skrót dnia ułożony do muzyki. Wersja z fabułą albo Love Story opowiada Waszą historię jak krótki film.',
+        da:['Najpiękniejsze chwile w kilka minut', 'Film, który pokażecie wszystkim i obejrzycie wiele razy', 'Z fabułą: Wasza historia opowiedziana jak w kinie']}},
+    {id:'zwiastun', typ:'wybor', nazwa:'Zwiastun', opcje:[['brak','Bez zwiastuna',0],['krotki','Ok. 1 min',400],['sredni','2–3 min',600],['dlugi','4–5 min',900]],
+      info:{co:'Krótka zapowiedź filmu w kinowym stylu, od minuty do pięciu.',
+        da:['Najlepsze chwile w pigułce, idealne do pokazania znajomym', 'Świetny do mediów społecznościowych i na podziękowania dla gości']}},
+    {id:'rolki', typ:'licznik', nazwa:'Dodatkowe rolki pionowe', opis:'Na Instagram i TikTok, ponad dwie, które są w cenie.', min:0, max:6, ceny:[250],
+      info:{co:'Krótkie, pionowe filmy z muzyką, zrobione pod Instagram, TikTok i stories.',
+        da:['Gotowe do wrzucenia od razu', 'Każda rolka może pokazać inny moment: ceremonię, parkiet, sesję'], foto:'wesele-zabawa-goscie.webp'}},
+    {id:'rolkaSzybko', typ:'wybor', nazwa:'Szybka rolka pionowa', opis:'Jedną rolkę montujemy poza kolejnością.', opcje:[['brak','W zwykłym terminie',0],['3dni','Do 3 dni po ślubie',300],['wesele','W czasie wesela',800]],
+      linia:v => v === 'wesele' ? 'Rolka pionowa zmontowana w czasie wesela' : 'Rolka pionowa zmontowana do 3 dni po ślubie',
+      info:{co:'Jedną z rolek pionowych montujemy poza kolejnością. W wersji ekspresowej dostajecie ją najpóźniej 3 dni po ślubie. W wersji weselnej montujemy ją na miejscu i macie ją jeszcze w trakcie zabawy.',
+        da:['Pochwalicie się dniem ślubu, póki emocje są świeże', 'Rolka weselna: premiera dla gości jeszcze tego samego wieczoru', 'Nie czekacie na cały film, żeby coś wrzucić na Instagram i TikTok']}},
+    {id:'wywiady', typ:'przelacznik', nazwa:'Wywiady z gośćmi', opis:'Krótkie rozmowy z rodziną i przyjaciółmi, wplecione w film.', cena:600,
+      info:{co:'W trakcie wesela prosimy kilka bliskich osób o parę zdań do kamery: rodziców, dziadków, świadków, przyjaciół.',
+        da:['Słowa bliskich, które obejrzycie po latach', 'Wzruszające i zabawne wstawki w filmie']}},
+    {id:'momenty', typ:'przelacznik', nazwa:'Pełne wersje momentów', opis:'Cała przysięga, pierwszy taniec, przemówienia i oczepiny z kilku kamer.', cena:300,
+      info:{co:'Najważniejsze chwile bez skrótów, z oryginalnym dźwiękiem, tak jak trwały naprawdę.',
+        da:['Każde słowo przysięgi i przemówień', 'Do obejrzenia w całości z rodziną']}},
+    {id:'chrono', typ:'przelacznik', nazwa:'Wersja chronologiczna', opis:'Cały dzień zmontowany po kolei, do oglądania na telewizorze.', cena:1000,
+      info:{co:'Cały dzień ułożony po kolei, od przygotowań do końca zabawy, bez przestojów.',
+        da:['Dzień przeżyty jeszcze raz, krok po kroku', 'Dla rodziny, która chce zobaczyć wszystko']}},
+    {id:'surowy', typ:'przelacznik', nazwa:'Surowy materiał do oglądania na TV', opis:'Wszystko, co nagraliśmy, bez montażu, sklejone po kolei w jeden film.', cena:500,
+      info:{co:'Wszystkie nagrania ze wszystkich kamer, bez montażu, ułożone po kolei w jeden plik, który włączycie na telewizorze. Same pliki prosto z kamer dostajecie na dysku: zobaczcie „Odbiór materiałów” na dole strony.',
+        da:['Każde ujęcie jest Wasze, nie tylko to, które trafiło do filmu', 'Cały dzień do obejrzenia bez skakania po plikach']}},
+    {id:'k8', typ:'przelacznik', nazwa:'Wersja 8K', opis:'Najwyższa jakość, z której można wyciąć klatkę do druku.', cena:600,
+      info:{co:'Film w rozdzielczości 8K, czyli z czterokrotnie większą liczbą pikseli niż 4K.',
+        da:['Z każdej klatki można wyciąć zdjęcie do druku', 'Film gotowy na telewizory, które dopiero kupicie']}},
+    {id:'napisy', typ:'przelacznik', nazwa:'Napisy w filmie', cena:400,
+      info:{co:'Napisy w filmie: imiona, data i miejsce na początku albo tłumaczenie przemówień.',
+        da:['Film zrozumiały także dla gości z zagranicy', 'Eleganckie otwarcie i zakończenie filmu']}},
+    {id:'rodzice', typ:'przelacznik', nazwa:'Film dla rodziców na podziękowania', opis:'Przygotowany przed ślubem, do wyświetlenia na sali.', cena:800,
+      info:{co:'Krótki film z podziękowaniami dla rodziców, przygotowany przed ślubem i wyświetlony na sali w czasie wesela.',
+        da:['Wzruszający moment dla rodziców i gości', 'Pamiątka, którą rodzice zachowają na zawsze'], foto:'podziekowania-dla-rodzicow.webp'}},
+    {id:'sde', typ:'przelacznik', nazwa:'Same Day Edit', opis:'Krótki film z dnia ślubu, zmontowany na miejscu i pokazany gościom jeszcze tego samego wieczoru.', cena:2000,
+      info:{co:'Teledysk z Waszego dnia montowany w trakcie wesela. Premiera na sali, zanim zabawa się skończy.',
+        da:['Goście oglądają Wasz dzień jeszcze tego samego wieczoru', 'Wielkie emocje i oklaski na sali']}}
+  ]},
+  {id:'zdjecia', tytul:'Zdjęcia', wymaga:'foto', opis:'Wszystkie zdjęcia z dnia, także pliki RAW, oraz galeria online są w cenie.', pozycje:[
+    {id:'zdjecia', typ:'suwak', nazwa:'Zdjęcia po obróbce', opis:'Wybrane kadry z autorską korektą koloru i kadrowania. Ustawcie 0 (suwak do końca w lewo), jeśli rezygnujecie z obróbki i selekcji.', min:0, max:1200, start:800, jedn:'szt.',
+      // 0 to rezygnacja z obróbki i selekcji, dalej od 300 do 1200 co 50
+      wartosci:[0, ...Array.from({length: 19}, (_, i) => 300 + i * 50)], zero:'bez obróbki', pokazZero:'—',
+      kwota:v => v * U.zaZdjecie, linia:v => v === 0 ? 'Rezygnacja z obróbki i selekcji zdjęć' : `${v} zdjęć po obróbce`,
+      info:{co:'Obróbka to autorska korekta koloru, światła i kadru każdego wybranego zdjęcia. Oprócz nich dostajecie wszystkie zdjęcia z dnia w pełnej rozdzielczości. Możecie też całkowicie zrezygnować z obróbki i selekcji: ustawcie 0, a dostaniecie wszystkie zdjęcia z dnia bez obróbki.',
+        da:['Spójny, dopracowany wygląd całej galerii', 'Najlepsze kadry gotowe do druku i do albumu'], foto:'pierwszy-taniec-900.webp'}},
+    {id:'retusz', typ:'suwak', nazwa:'W tym z retuszem', opis:'Dokładny retusz skóry i detali, na przykład do albumu i na ścianę.', min:0, max:450, krok:10, start:50, jedn:'szt.', pokaz:st => st.zdjecia > 0,
+      kwota:v => v * U.zaRetusz, linia:v => `W tym ${v} z retuszem`,
+      info:{co:'Retusz idzie dalej niż obróbka: wygładzamy skórę, usuwamy drobne niedoskonałości i to, co przeszkadza w tle.',
+        da:['Portrety gotowe na ścianę i do albumu', 'Zdjęcia, na których czujecie się pięknie'], foto:'portret-panny-mlodej-szklarnia-900.webp'}},
+    {id:'zajawka', typ:'przelacznik', nazwa:'Zajawka: 20 zdjęć do 3 dni', opis:'20 najmocniejszych kadrów po obróbce dostajecie najpóźniej 3 dni po ślubie, na przykład przysięgę, wyjście z kościoła, pierwszy taniec i tort.', cena:300,
+      linia:() => 'Zajawka: 20 zdjęć do 3 dni po ślubie',
+      info:{co:'Z całego dnia wybieramy 20 najmocniejszych kadrów i obrabiamy je poza kolejnością. Dostajecie je najpóźniej 3 dni po ślubie, a potem trafiają też do pełnej galerii.',
+        da:['Pochwalicie się zdjęciami, zanim goście zapomną o weselu', 'Zdjęcia do podziękowań dla gości i rodziców od razu'],
+        kadry:['Detale: obrączki, buty, bukiet', 'Panna Młoda przed lustrem', 'Pan Młody w czasie przygotowań', 'Błogosławieństwo rodziców', 'Wejście do kościoła', 'Przysięga', 'Nałożenie obrączek', 'Pierwszy pocałunek', 'Wyjście z kościoła i obsypanie', 'Życzenia od rodziców', 'Wzruszenia gości', 'Powitanie chlebem i solą', 'Portret pary z mini sesji', 'Zdjęcie grupowe', 'Pierwszy taniec', 'Toast', 'Tort', 'Szaleństwo na parkiecie', 'Oczepiny', 'Kadr, który po prostu rzucił się nam w oczy']}}
+  ]},
+  {id:'kamery', tytul:'Kamery i dron', pozycje:[
+    {id:'dron', typ:'przelacznik', nazwa:'Dron 4K', opis:'Kościół, sala i plener z powietrza, także serce z gości.', cena:600,
+      info:{co:'Ujęcia z powietrza w 4K: kościół, sala, plener i zdjęcia grupowe z góry, na przykład serce z gości albo z samochodów.',
+        da:['Filmowy rozmach w filmie i na zdjęciach', 'Miejsce ślubu pokazane w całej okazałości'], foto:'dron-serce-z-samochodow-900.webp'}},
+    {id:'fpv', typ:'przelacznik', nazwa:'Dron FPV', opis:'Płynne przeloty przez salę i między gośćmi.', cena:700, wymaga:'film',
+      info:{co:'Mały, zwinny dron FPV przelatuje przez salę, między stołami i nad parkietem w jednym płynnym ujęciu.',
+        da:['Ujęcia, których nie da zwykła kamera ani duży dron', 'Mocne otwarcie teledysku i rolek'], foto:'dron-para-mloda-z-gory.webp'}},
+    {id:'k360', typ:'przelacznik', nazwa:'Kamera 360° do samochodu i dla gości weselnych', opis:'Jedzie z Wami w samochodzie, a na weselu krąży wśród gości.', cena:200, wymaga:'film',
+      info:{co:'Kamera GoPro Max nagrywa wszystko dookoła naraz. Jedzie z Wami w samochodzie w drodze z kościoła, a potem trafia na parkiet i między gości.',
+        da:['Wasza droga z kościoła i reakcje gości z bliska', 'Z jednego nagrania kilka różnych kadrów', 'Efekty w stylu „małej planety”, jak z innego świata'], foto:'kamera-360-gopro-max.webp'}},
+    {id:'sport', typ:'przelacznik', nazwa:'Kamerki sportowe', opis:'W samochodzie, na parkiecie i wśród gości.', cena:200, wymaga:'film',
+      info:{co:'Małe kamerki w miejscach, gdzie nie zmieści się operator: w samochodzie, przy parkiecie, przy stole.',
+        da:['Nietypowe ujęcia z bliska', 'Spontaniczne, naturalne zachowania gości']}},
+    {id:'creator', typ:'przelacznik', nazwa:'Content creator', opis:'Rolki i stories przez cały dzień, skrót gotowy jeszcze tej nocy.', cena:1500,
+      info:{co:'Osoba od rolek i stories: przez cały dzień nagrywa krótkie formy i przygotowuje relację na Wasze media społecznościowe.',
+        da:['Skrót z wesela gotowy jeszcze tego samego dnia', 'Rolki do wrzucenia od razu, bez czekania na film'], foto:'wesele-zabawa-goscie.webp'}}
+  ]},
+  {id:'sesje', tytul:'Sesje', opis:'Mini sesja w dniu ślubu jest zawsze w cenie.', pozycje:[
+    {id:'narzeczenska', typ:'wybor', nazwa:'Sesja narzeczeńska', opcje:[['brak','Bez sesji',0],['foto','Zdjęcia, 2 h',900],['film','Zdjęcia i film',2100]],
+      info:{co:'Dwie godziny w wybranym plenerze przed ślubem: same zdjęcia albo zdjęcia z filmem.',
+        da:['Oswajacie się z aparatem przed dniem ślubu', 'Zdjęcia na zaproszenia i podziękowania', 'Poznajemy się, więc w dniu ślubu jest swobodniej'], foto:'sesja-narzeczenska-pocalunek.webp'}},
+    {id:'slubna', typ:'wybor', nazwa:'Sesja ślubna innego dnia', opcje:[['brak','Bez sesji',0],['foto','Zdjęcia, 2–4 h',1400],['film','Zdjęcia i film',2900]],
+      info:{co:'Sesja w strojach ślubnych innego dnia: góry, jezioro, pałac, miasto albo plener za granicą.',
+        da:['Bez presji czasu i bez gości czekających na sali', 'Najpiękniejsze światło w wymarzonym miejscu'], foto:'sesja-slubna-nad-jeziorem-lodka.webp'}}
+  ]},
+  {id:'atrakcje', tytul:'Atrakcje na weselu', opis:'Efekty, które świetnie wychodzą na zdjęciach i w filmie. Przy efektach podajemy cenę za sztukę.', pozycje:[
+    {id:'telefon', typ:'przelacznik', nazwa:'Telefon życzeń', opis:'Goście nagrywają życzenia przez całe wesele, a Wy dostajecie wszystkie nagrania.', cena:700,
+      info:{co:'Stylowy telefon retro stoi na sali. Gość podnosi słuchawkę, słyszy Wasze powitanie i po sygnale nagrywa życzenia, jak na poczcie głosowej. Po weselu dostajecie wszystkie nagrania.',
+        da:['Głosy bliskich na lata: śmiech babci, toast świadka, piosenka od przyjaciół', 'Życzenia także od tych, którzy nie lubią mówić do kamery', 'Najlepsze nagrania możemy wpleść w Wasz film'], foto:'telefon-zyczen-na-weselu.webp'}},
+    {id:'fontanny', typ:'licznik', nazwa:'Fontanny iskier', opis:'Cena za jedną fontannę. Na pierwszy taniec albo tort zwykle 4.', min:0, max:12, ceny:[100],
+      info:{co:'Fontanny iskier rozświetlają salę, najczęściej przy pierwszym tańcu albo przy wjeździe tortu.',
+        da:['Efektowny moment, który goście zapamiętają', 'Spektakularne ujęcia w filmie i na zdjęciach'], foto:'tort-weselny-zimne-ognie.webp'}},
+    {id:'kolory', typ:'licznik', nazwa:'Wystrzały kolorów', opis:'Cena za jeden kolor, czyli jeden wystrzał. Kolory dobierzemy do Waszego motywu.', min:0, max:10, ceny:[150],
+      linia:v => `Wystrzały kolorów: ${v} ${odm(v, 'kolor', 'kolory', 'kolorów')}`,
+      info:{co:'Wystrzał kolorowego dymu w górę, na przykład przy wyjściu z kościoła, przy zdjęciu grupowym albo na sesji.',
+        da:['Radosne, kolorowe zdjęcia, które wyróżnią Wasz album', 'Kolory dopasowane do motywu wesela'], foto:'zdjecia-grupowe-kolorowy-dym.webp'}},
+    {id:'dym', typ:'przelacznik', nazwa:'Ciężki dym na pierwszy taniec', opis:'Na jeden taniec.', cena:700,
+      info:{co:'Gęsta, biała mgła ścieląca się nisko przy podłodze. Tańczycie jak w chmurach.',
+        da:['Bajkowy pierwszy taniec', 'Niezwykłe ujęcia w filmie i na zdjęciach']}},
+    {id:'race', typ:'licznik', nazwa:'Kolorowe race dymne', opis:'Cena za jedną racę. Na sesję zwykle wystarczą 4.', min:0, max:10, ceny:[50],
+      info:{co:'Race z gęstym, kolorowym dymem, które trzymacie w dłoni na sesji albo przy zdjęciach z gośćmi.',
+        da:['Plastyczne, kolorowe kadry na sesji', 'Dużo zabawy przy zdjęciach grupowych'], foto:'efekty-kolorowy-dym-pocalunek.webp'}},
+    {id:'ognie', typ:'licznik', nazwa:'Zimne ognie dla gości', opis:'Paczka 50 długich zimnych ogni, cena za paczkę.', min:0, max:4, ceny:[150],
+      linia:v => `Zimne ognie dla gości: ${v * 50} szt.`,
+      info:{co:'Goście trzymają zapalone zimne ognie, a Wy przechodzicie między nimi albo tańczycie w ich blasku.',
+        da:['Piękne nocne zdjęcia pełne światła', 'Wszyscy goście biorą udział w jednej chwili'], foto:'zdjecia-nocne-zimne-ognie.webp'}},
+    {id:'fotobudka', typ:'przelacznik', nazwa:'Fotobudka', opis:'Zdjęcia drukowane na miejscu przez 4 godziny wesela.', cena:1100,
+      info:{co:'Stanowisko, w którym goście sami robią sobie zdjęcia z gadżetami, a wydruki od razu zabierają ze sobą.',
+        da:['Pamiątka dla każdego gościa', 'Mnóstwo zabawnych zdjęć gości na pamiątkę']}}
+  ]},
+  {id:'pamiatki', tytul:'Pamiątki', opis:'Pendrive w drewnianym pudełku jest zawsze w cenie.', pozycje:[
+    {id:'album', typ:'przelacznik', nazwa:'Fotoalbum 30 × 30', opis:'Twarde karty, do 40 rozkładówek.', cena:1400, wymaga:'foto',
+      info:{co:'Album z Waszymi najlepszymi zdjęciami, zaprojektowany przez nas, na twardych kartach.',
+        da:['Zdjęcia, które można wziąć do ręki', 'Pamiątka, którą pokażecie dzieciom i wnukom']}},
+    {id:'albumyRodzice', typ:'licznik', nazwa:'Albumy dla rodziców 20 × 30', min:0, max:4, ceny:[500], wymaga:'foto',
+      info:{co:'Mniejsze wersje Waszego albumu dla rodziców i dziadków.',
+        da:['Wyjątkowy prezent z podziękowaniem', 'Rodzice mają Wasze zdjęcia zawsze pod ręką']}},
+    {id:'ksiazka', typ:'przelacznik', nazwa:'Fotoksiążka', opis:'Do 120 stron.', cena:700, wymaga:'foto',
+      info:{co:'Fotoksiążka do 120 stron, w której zmieści się dużo więcej zdjęć niż w albumie.',
+        da:['Cała historia dnia w jednej książce', 'Dużo zdjęć w przystępnej cenie']}},
+    {id:'odbitki', typ:'licznik', nazwa:'Odbitki na papierze jedwabnym', opis:'Pudełko 100 odbitek, cena za pudełko.', min:0, max:4, ceny:[400], wymaga:'foto',
+      linia:v => `Odbitki na papierze jedwabnym: ${v} ${odm(v, 'pudełko', 'pudełka', 'pudełek')} po 100 szt.`,
+      info:{co:'Odbitki na papierze jedwabnym w eleganckim pudełku, po 100 sztuk w każdym.',
+        da:['Zdjęcia do oglądania przy kawie, nie tylko na ekranie', 'Łatwo podzielić się nimi z rodziną']}},
+    {id:'kadry', typ:'przelacznik', nazwa:'Kadry z filmu do albumu', opis:'10 najlepszych klatek z filmu 4K po korekcie.', cena:200, wymaga:'film',
+      info:{co:'Wybrane klatki z filmu, dopracowane jak zdjęcia, z miejsc, w których nie stał fotograf.',
+        da:['Dodatkowe, nietypowe kadry do albumu', 'Ujęcia z drona i kamer statycznych jako zdjęcia'], foto:'ceremonia-slubna-kosciol-klatka-z-filmu-900.webp'}},
+    {id:'slajdy', typ:'przelacznik', nazwa:'Pokaz slajdów na weselu', opis:'Zdjęcia z przygotowań i ceremonii, pokazane gościom jeszcze tego wieczoru.', cena:400, wymaga:'foto',
+      info:{co:'W trakcie wesela wybieramy zdjęcia z przygotowań i ceremonii i wyświetlamy je gościom na sali.',
+        da:['Goście widzą chwile, których nie widzieli', 'Wzruszenie i dużo uśmiechów na sali']}},
+    {id:'pendrive', typ:'licznik', nazwa:'Dodatkowe pendrive w drewnianym pudełku', opis:'Na przykład dla rodziców.', min:0, max:4, ceny:[150],
+      info:{co:'Kolejny pendrive ze zdjęciami i filmem w pełnej jakości, w drewnianym pudełku.',
+        da:['Komplet pamiątek dla rodziców albo świadków']}},
+    {id:'strona', typ:'przelacznik', nazwa:'Strona ślubna', opis:'Wasza strona z filmami i zdjęciami, także w wersji na dysk, bez internetu.', cena:1500,
+      info:{co:'Elegancka strona z Waszymi filmami, zdjęciami i nagraniami. Otwiera się w przeglądarce, a ta sama strona działa też z dysku, bez internetu.',
+        da:['Wszystkie pamiątki w jednym, pięknym miejscu', 'Łatwo pokazać rodzinie, także za wiele lat']}}
+  ]},
+  {id:'termin', tytul:'Odbiór i termin', opis:'Standardowy termin oddania zdjęć i filmu zapisujemy w umowie.', pozycje:[
+    {id:'odbior', typ:'wybor', nazwa:'Odbiór materiałów', pokazZero:'w cenie',
+      opcje:[['internet','Przez internet',0],['wlasny','Na Waszym dysku',0],['nasz','Na naszym dysku',650]],
+      // opis pod przyciskami zmienia się razem z wybraną opcją i zakresem
+      notka:(v, st) => {
+        const film = st.zakres !== 'foto', foto = st.zakres !== 'film';
+        if (v === 'internet') return film
+          ? `${lista(['Gotowe filmy', st.chrono && 'wersję chronologiczną', foto && 'zdjęcia'])} wysyłamy przez internet. Surowy materiał z kamer przechowujemy u nas przez pół roku: w tym czasie możecie jeszcze przynieść dysk, a my go zgramy.`
+          : 'Zdjęcia wysyłamy przez internet: galeria online i pliki do pobrania.';
+        if (v === 'wlasny') return film
+          ? `Kupujecie dysk 2–3 TB, a my zgrywamy na niego wszystko: cały surowy materiał z kamer w 6K, 8K i 4K oraz wszystko, co zamówiliście${st.chrono ? ', także wersję chronologiczną' : ''}.`
+          : 'Przynosicie własny dysk, a my zgrywamy na niego wszystkie zdjęcia, także pliki RAW.';
+        return film
+          ? `Dysk dajemy my, a na nim wszystko: cały surowy materiał z kamer i gotowe filmy${foto ? ', a do tego zdjęcia z plikami RAW' : ''}.`
+          : 'Dysk dajemy my, a na nim wszystkie zdjęcia, także pliki RAW.';
+      },
+      linia:(v, st) => {
+        const film = st.zakres !== 'foto';
+        if (v === 'internet') return film ? 'Odbiór przez internet (surowy materiał czeka u nas pół roku)' : 'Odbiór zdjęć przez internet';
+        if (v === 'wlasny') return film ? 'Odbiór na Waszym dysku 2–3 TB (cały materiał, także surowy)' : 'Odbiór na Waszym dysku (wszystkie zdjęcia i pliki RAW)';
+        return film ? 'Dysk od nas z całym materiałem' : 'Dysk od nas ze wszystkimi zdjęciami';
+      },
+      info:{co:'Gotowe filmy i zdjęcia wysyłamy przez internet, a pendrive w drewnianym pudełku dostajecie zawsze. Surowy materiał z kamer zajmuje setki gigabajtów, dlatego oddajemy go na dysku: Waszym albo naszym.',
+        da:['Przez internet: wszystko do pobrania, bez wychodzenia z domu', 'Własny dysk 2–3 TB: cały materiał u Was, bez dopłaty', 'Surowy materiał przechowujemy pół roku, więc dysk możecie przynieść także po ślubie']}},
+    {id:'ekspres', typ:'przelacznik', nazwa:'Ekspresowa realizacja', opis:'Wasze zdjęcia i film wchodzą do obróbki poza kolejnością.', procent:U.ekspres,
+      info:{co:'Wasze zdjęcia i film obrabiamy poza kolejnością, przed innymi zleceniami.',
+        da:['Szybciej macie pamiątki w rękach', 'Zdjęcia na podziękowania dla gości bez długiego czekania']}}
+  ]}
+];
+
+const PAKIETY = [
+  {id:'foto', nazwa:'Zdjęcia', opis:'Fotograf na cały dzień i 800 zdjęć po obróbce.', s:{zakres:'foto', fotografowie:1, zdjecia:800, retusz:50}},
+  {id:'film', nazwa:'Film', opis:'Dwóch operatorów, film 90 min, teledysk, zwiastun, dron i kamera 360°.', s:{zakres:'film', operatorzy:2, film:90, teledysk:'krotki', zwiastun:'sredni', dron:true, k360:true}},
+  {id:'oba', nazwa:'Zdjęcia i film', znak:'Polecamy', opis:'Fotograf i dwóch operatorów, wszystko w jednym stylu.', s:{zakres:'oba', fotografowie:1, operatorzy:2, film:90, teledysk:'krotki', zwiastun:'sredni', zdjecia:800, retusz:50, dron:true, k360:true}},
+  {id:'pelna', nazwa:'Pełna historia', opis:'Dwóch fotografów, trzech operatorów, sesja z filmem i atrakcje.', s:{zakres:'oba', fotografowie:2, operatorzy:3, godziny:14, film:120, teledysk:'dlugi', zwiastun:'sredni', rolki:1, wywiady:true, momenty:true, zdjecia:1000, retusz:150, dron:true, fpv:true, k360:true, slubna:'film', telefon:true, fontanny:4, album:true}}
+];
+
+/* ===== dalej już tylko działanie strony ===== */
+const ZAKRESY = {foto:'Zdjęcia', film:'Film', oba:'Zdjęcia i film'};
+const GRUPY = {ekipa:'Ekipa', film:'Film', zdjecia:'Zdjęcia'};
+const KOLORY = {'Ekipa':'#141618', 'Film':'#5b5e63', 'Zdjęcia':'#9b9da0', 'Dodatki':'#cfd0d1'};
+const IKONA_I = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="4.8" r="1" fill="currentColor"/></svg>';
+const $ = sel => document.querySelector(sel);
+const ALL = SEKCJE.flatMap(sec => sec.pozycje.map(it => Object.assign(it, {sekcja: sec})));
+const POZ = Object.fromEntries(ALL.map(it => [it.id, it]));
+const fmt = n => { const r = Math.round(Math.abs(n)); return (n < 0 ? '−' : '') + String(r).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' zł'; };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+const urlZdjecia = f => /^(https?:)?\/\//.test(f) || f.startsWith('/') ? f : U.folderZdjec + f;
+const cenaOpcji = (it, v) => { const o = it.opcje.find(x => x[0] === v); return o ? o[2] : 0; };
+const procTxt = v => String(v).replace('.', ',') + '%';
+const najblizszy = (it, v) => it.wartosci.reduce((b, x, i, a) => Math.abs(x - v) < Math.abs(a[b] - v) ? i : b, 0);
+const RABATY = (() => {
+  const k = U.kluczRabatow;
+  if (!k) return false;
+  try { return new URLSearchParams(location.search).has(k) || decodeURIComponent(location.hash.slice(1)) === k; } catch (e) { return false; }
+})();
+const ruch = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+const KLUCZ = 'wycena-slubna-v4';
+// rabaty żyją tylko w pamięci strony: po odświeżeniu wracają ceny z cennika
+let s = zPakietu(PAKIETY[2]), aktywny = 'oba', rab = {}, rabCalTxt = '', edytowany = null, otwarty = null;
+
+function domyslne() {
+  const w = {zakres: 'oba'};
+  ALL.forEach(it => {
+    if (it.typ === 'licznik') w[it.id] = it.min;
+    else if (it.typ === 'przelacznik') w[it.id] = false;
+    else if (it.typ === 'wybor') w[it.id] = it.opcje[0][0];
+    else if (it.typ === 'suwak') w[it.id] = it.start;
+  });
+  return w;
+}
+function zPakietu(p) { return Object.assign(domyslne(), p.s); }
+
+// zapisany wybór klienta sprawdzamy z aktualnym cennikiem, żeby zmiana opcji niczego nie psuła
+function popraw(z) {
+  const w = domyslne();
+  if (ZAKRESY[z.zakres]) w.zakres = z.zakres;
+  ALL.forEach(it => {
+    const v = z[it.id];
+    if (it.typ === 'przelacznik') { if (typeof v === 'boolean') w[it.id] = v; }
+    else if (it.typ === 'wybor') { if (it.opcje.some(o => o[0] === v)) w[it.id] = v; }
+    else if (typeof v === 'number' && isFinite(v)) w[it.id] = it.wartosci ? it.wartosci[najblizszy(it, v)] : clamp(v, it.min, it.max);
+  });
+  if (w.retusz > w.zdjecia) w.retusz = w.zdjecia;
+  return w;
+}
+try {
+  const z = JSON.parse(localStorage.getItem(KLUCZ) || 'null');
+  if (z && z.s && typeof z.s === 'object') { s = popraw(z.s); aktywny = PAKIETY.some(p => p.id === z.aktywny) ? z.aktywny : null; }
+} catch (e) {}
+function zapisz() {
+  try { localStorage.setItem(KLUCZ, JSON.stringify({s, aktywny})); } catch (e) {}
+}
+
+function widoczny(it, st) {
+  const w = it.wymaga || it.sekcja.wymaga;
+  if (it.pokaz && !it.pokaz(st)) return false;
+  return !w || (w === 'foto' ? st.zakres !== 'film' : st.zakres !== 'foto');
+}
+
+function kwotaPozycji(it, st) {
+  const v = st[it.id];
+  if (it.typ === 'licznik') { let k = 0; for (let i = 0; i < v; i++) k += it.ceny[Math.min(i, it.ceny.length - 1)]; return k; }
+  if (it.typ === 'przelacznik') return v && it.cena ? it.cena : 0;
+  if (it.typ === 'wybor') return cenaOpcji(it, v);
+  if (it.typ === 'suwak') return it.kwota(v, st);
+  return 0;
+}
+
+// rabat dotyczy konkretnego wyboru: zmiana liczby, opcji albo długości go kasuje
+function podpis(it, st) { return it.typ === 'przelacznik' ? 'x' : String(st[it.id]); }
+function kwoty(it, st, zRab = true) {
+  const k = kwotaPozycji(it, st);
+  const o = zRab && rab[it.id] && rab[it.id].sig === podpis(it, st) ? rab[it.id] : null;
+  const wybrany = it.typ === 'przelacznik' ? !!st[it.id] : k !== 0;
+  return {k, f: o ? (wybrany ? o.cena : 0) : k, o};
+}
+function baza(it, st) {
+  if (it.procent) { const l = licz(st).linie.find(x => x.ekspres); return l ? l.k : 0; }
+  return it.typ === 'przelacznik' ? (it.cena || 0) : kwotaPozycji(it, st);
+}
+function biezaca(it) {
+  if (it.procent) { if (rab[it.id]) return rab[it.id].cena; const l = licz(s).linie.find(x => x.ekspres); return l ? l.f : 0; }
+  const {f, o} = kwoty(it, s);
+  return it.typ === 'przelacznik' ? (o ? o.cena : it.cena) : f;
+}
+function czytajRabat(t) {
+  const m = String(t).replace(/\s/g, '').replace(',', '.').match(/(\d+(?:\.\d+)?)(%?)/);
+  if (!m || !(Number(m[1]) > 0)) return null;
+  return m[2] ? {proc: Math.min(Number(m[1]), 100)} : {zl: Math.round(Number(m[1]))};
+}
+
+function opisLinii(it, st) {
+  const v = st[it.id];
+  if (it.linia) return it.linia(v, st);
+  if (it.typ === 'licznik') return `${it.nazwa}: ${v} szt.`;
+  if (it.typ === 'wybor') { const o = it.opcje.find(x => x[0] === v); const t = o ? o[1] : ''; return `${it.nazwa}: ${t.charAt(0).toLowerCase() + t.slice(1)}`; }
+  return it.nazwa;
+}
+
+function licz(st, zRab = true) {
+  const linie = []; let sumR = 0, sumF = 0;
+  ALL.forEach(it => {
+    if (it.procent || !widoczny(it, st)) return;
+    const {k, f, o} = kwoty(it, st, zRab);
+    // pozycja za 0 zł, która coś mówi (rezygnacja z obróbki, sposób odbioru), też trafia do wyceny
+    if (!k) { if (it.pokazZero) linie.push({grupa: null, nazwa: opisLinii(it, st), k: 0, f: 0, txt: it.pokazZero}); return; }
+    linie.push({grupa: GRUPY[it.sekcja.id] || 'Dodatki', nazwa: opisLinii(it, st), k, f, o: !!o && f !== k});
+    sumR += k; sumF += f;
+  });
+  if (st.ekspres) {
+    const e = POZ.ekspres, kR = Math.round(sumR * e.procent / 100), kF = Math.round(sumF * e.procent / 100);
+    const o = zRab ? rab.ekspres : null, f = o ? o.cena : kF;
+    linie.push({grupa: 'Dodatki', nazwa: `${e.nazwa} (+${e.procent}%)`, k: kF, f, o: !!o && f !== kF, ekspres: true});
+    sumR += kR; sumF += f;
+  }
+  const cal = zRab ? czytajRabat(rabCalTxt) : null;
+  if (cal) {
+    const rc = Math.min(cal.proc ? Math.round(sumF * cal.proc / 100) : cal.zl, Math.max(0, sumF));
+    if (rc > 0) { linie.push({grupa: null, nazwa: cal.proc ? `Rabat od całości (${procTxt(cal.proc)})` : 'Rabat od całości', k: 0, f: -rc, rabat: true}); sumF -= rc; }
+  }
+  const r10 = v => Math.round(v / 10) * 10;
+  return {linie, sumaR: r10(sumR), suma: r10(sumF)};
+}
+
+function wCenie(st) {
+  const a = [];
+  if (st.zakres !== 'film') a.push('Wszystkie zdjęcia z dnia, także pliki RAW', 'Galeria online z hasłem', 'Mini sesja w dniu ślubu');
+  if (st.zakres !== 'foto') a.push('Film w 4K', 'Dwie rolki pionowe', 'Do 5 kamer naraz w kluczowych momentach, nawet przy jednym operatorze', 'Dźwięk z czterech źródeł: Tascam X8 i X6, mikrofony Hollyland');
+  a.push('Pendrive w drewnianym pudełku', 'Plan dnia i doradztwo', 'Dojazd do 50 km');
+  return a;
+}
+
+function cenaHTML(it, st) {
+  const v = st[it.id];
+  const nowa = (x, plus) => x === 0 ? 'gratis' : (plus ? '+' : '') + fmt(x);
+  if (it.procent) {
+    const o = rab[it.id];
+    if (o) return {h: `<span class="old">+${it.procent}%</span><span class="new">${nowa(o.cena, true)}</span>`, off: !v, edyt: true};
+    return {h: `+${it.procent}%`, off: !v, edyt: !!v};
+  }
+  const {k, f, o} = kwoty(it, st), b = it.typ === 'przelacznik' ? (it.cena || 0) : k;
+  if (it.typ === 'przelacznik') {
+    if (o && o.cena < b) return {h: `<span class="old">+${fmt(b)}</span><span class="new">${nowa(o.cena, true)}</span>`, off: !v, edyt: true};
+    if (o) return {h: nowa(o.cena, true), off: !v, edyt: true};
+    return {h: '+' + fmt(b), off: !v, edyt: b > 0};
+  }
+  if (!k) {
+    if (it.pokazZero) return {h: it.pokazZero, off: true, edyt: false};
+    if (it.typ === 'licznik') return {h: 'po ' + fmt(it.ceny[0]), off: true, edyt: false};
+    if (it.id === 'godziny') return {h: 'w cenie', off: true, edyt: false};
+    if (it.typ === 'wybor') return {h: '—', off: true, edyt: false};
+    return {h: fmt(0), off: true, edyt: false};
+  }
+  if (k < 0) return {h: fmt(k), off: false, edyt: false};
+  const plus = it.typ === 'wybor' || it.id === 'godziny';
+  if (o && f < k) return {h: `<span class="old">${(plus ? '+' : '') + fmt(k)}</span><span class="new">${nowa(f, plus)}</span>`, off: false, edyt: true};
+  if (o) return {h: nowa(f, plus), off: false, edyt: true};
+  return {h: (plus ? '+' : '') + fmt(k), off: false, edyt: true};
+}
+
+function htmlPozycji(it) {
+  const opis = it.opis ? `<p class="opis">${it.opis}</p>` : '';
+  const ib = it.info ? `<button type="button" class="info-btn" id="ib-${it.id}" data-info="${it.id}" aria-expanded="false" aria-controls="info-${it.id}">${IKONA_I}<span>Co Wam to da?</span></button>` : '';
+  const n = esc(it.nazwa);
+  let c = '';
+  if (it.typ === 'licznik') c = `<div class="step" role="group" aria-label="${n}"><button type="button" data-id="${it.id}" data-d="-1" aria-label="Mniej">−</button><output id="v-${it.id}"></output><button type="button" data-id="${it.id}" data-d="1" aria-label="Więcej">+</button></div>`;
+  if (it.typ === 'przelacznik') c = `<button type="button" class="tog" role="switch" aria-checked="false" data-id="${it.id}" aria-label="${n}"><span></span></button>`;
+  if (it.typ === 'wybor') c = `<div class="seg" role="radiogroup" aria-label="${n}">${it.opcje.map(o => `<button type="button" role="radio" aria-checked="false" data-id="${it.id}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
+  // suwak z listą wartości (np. 0, a potem 300–1200) przesuwa się po kolejnych pozycjach tej listy
+  const wl = it.wartosci;
+  if (it.typ === 'suwak') c = `<div class="slide"><input type="range" id="r-${it.id}" data-id="${it.id}" min="${wl ? 0 : it.min}" max="${wl ? wl.length - 1 : it.max}" step="${wl ? 1 : it.krok}" aria-label="${n}"><output id="v-${it.id}" for="r-${it.id}"></output></div>`;
+  if (it.notka) c += `<p class="notka" id="n-${it.id}"></p>`;
+  const inf = it.info;
+  const kadry = inf && inf.kadry ? `<p class="info-l">Przykładowe kadry</p><ol class="info-kadry">${inf.kadry.map(t => `<li>${t}</li>`).join('')}</ol>` : '';
+  const panel = inf ? `<div class="info${inf.foto ? '' : ' bez'}" id="info-${it.id}" hidden>${inf.foto ? `<img class="info-img" data-src="${esc(urlZdjecia(inf.foto))}" alt="${n}" decoding="async">` : ''}<div class="info-txt"><p class="info-co">${inf.co}</p><p class="info-l">Co Wam to da</p><ul class="info-da">${inf.da.map(t => `<li>${t}</li>`).join('')}</ul>${kadry}</div></div>` : '';
+  return `<div class="item" id="row-${it.id}"><div class="row ${it.typ}"><div class="txt"><h3>${it.nazwa}</h3>${opis}${ib}</div><div class="ctl">${c}</div><div class="price" id="p-${it.id}"></div></div>${panel}</div>`;
+}
+
+$('#sekcje').innerHTML = SEKCJE.map(sec => `<section class="sec" id="sec-${sec.id}"><div class="sec-head"><h2>${sec.tytul}</h2>${sec.opis ? `<p>${sec.opis}</p>` : ''}</div>${sec.pozycje.map(htmlPozycji).join('')}</section>`).join('');
+$('#pakiety').innerHTML = PAKIETY.map(p => `<button type="button" class="pak" data-pak="${p.id}" aria-pressed="false"><span class="pak-znak">${p.znak || ''}</span><span class="pak-nazwa serif">${p.nazwa}</span><span class="pak-opis">${p.opis}</span><span class="pak-cena">${fmt(licz(zPakietu(p), false).suma)}</span></button>`).join('');
+// zdjęcie, które się nie wczyta, znika, a wskazówka zostaje sam tekst
+document.querySelectorAll('.info-img').forEach(img => {
+  img.addEventListener('error', () => { img.closest('.info').classList.add('bez'); img.remove(); }, {once: true});
+  // pionowe zdjęcie dostaje wyższą ramkę, kadrowaną bliżej góry, żeby nie ucinać twarzy
+  img.addEventListener('load', () => { if (img.naturalHeight > img.naturalWidth * 1.1) img.classList.add('pion'); }, {once: true});
+});
+const tel = U.telefon.replace(/\s/g, '');
+$('#studio').textContent = U.studio;
+$('#gStudio').textContent = U.studio;
+$('#kontakt').innerHTML = `<a href="mailto:${U.email}">${U.email}</a><br><a href="tel:${tel}">tel. ${U.telefon}</a>`;
+$('#fineContact').innerHTML = `Albo napiszcie: ${U.email}, zadzwońcie: <a href="tel:${tel}">${U.telefon}</a>.`;
+$('#footTxt').textContent = `Ceny orientacyjne na sezon ${U.sezon}. ${U.studio} · ${U.email} · tel. ${U.telefon}`;
+$('#sumNote').textContent = `orientacyjnie, sezon ${U.sezon}`;
+
+function pokazInfo(id) {
+  const pan = $('#info-' + id);
+  if (!pan) return;
+  if (otwarty && otwarty !== id) {
+    // zamykamy poprzednią wskazówkę tak, żeby kliknięty wiersz nie uciekł spod palca
+    const kotwica = $('#row-' + id), przed = kotwica.getBoundingClientRect().top;
+    schowajInfo(otwarty);
+    const roznica = kotwica.getBoundingClientRect().top - przed;
+    if (roznica) window.scrollBy(0, roznica);
+  }
+  const img = pan.querySelector('img[data-src]');
+  if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+  pan.hidden = false;
+  otwarty = id;
+  const btn = $('#ib-' + id);
+  if (btn) { btn.setAttribute('aria-expanded', 'true'); btn.lastChild.textContent = 'Zwiń wskazówkę'; }
+  requestAnimationFrame(() => pan.scrollIntoView({block: 'nearest', behavior: ruch ? 'smooth' : 'auto'}));
+}
+function schowajInfo(id) {
+  const pan = $('#info-' + id);
+  if (!pan) return;
+  pan.hidden = true;
+  if (otwarty === id) otwarty = null;
+  const btn = $('#ib-' + id);
+  if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.lastChild.textContent = 'Co Wam to da?'; }
+}
+
+// do maila krócej (bez nagłówka i listy „W cenie”), bo zbyt długi link mailto potrafi się uciąć
+function tekst(w, doMaila) {
+  const kr = doMaila ? '- ' : '• ';
+  const L = doMaila ? [`Zakres: ${ZAKRESY[s.zakres]}`, ''] : [`Wycena orientacyjna: ${U.studio}`, `Zakres: ${ZAKRESY[s.zakres]}`, ''];
+  w.linie.forEach(l => {
+    if (l.rabat) { L.push(`${kr}${l.nazwa}: ${fmt(l.f)}`); return; }
+    if (l.txt) { L.push(l.txt === '—' ? `${kr}${l.nazwa}` : `${kr}${l.nazwa}: ${l.txt}`); return; }
+    const cena = l.o ? (l.f === 0 ? 'gratis' : fmt(l.f)) + (l.f < l.k ? ` (zamiast ${fmt(l.k)})` : '') : fmt(l.f);
+    L.push(`${kr}${l.nazwa}: ${cena}`);
+  });
+  if (!doMaila) L.push('', `W cenie: ${wCenie(s).join(', ')}.`);
+  L.push('');
+  if (w.sumaR > w.suma) L.push(`Cena regularna: ${fmt(w.sumaR)}`, `Rabat: −${fmt(w.sumaR - w.suma)}`);
+  L.push(`Razem: ${fmt(w.suma)}`);
+  return L.join('\n').replace(/ /g, ' ');
+}
+
+function update() {
+  Object.keys(rab).forEach(id => { if (!POZ[id] || rab[id].sig !== podpis(POZ[id], s)) delete rab[id]; });
+  const w = licz(s);
+  document.querySelectorAll('[data-zakres]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.zakres === s.zakres)));
+  document.querySelectorAll('[data-pak]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pak === aktywny)));
+  SEKCJE.forEach(sec => {
+    $('#sec-' + sec.id).hidden = !!sec.wymaga && !widoczny(sec.pozycje[0], s);
+    sec.pozycje.forEach(it => { $('#row-' + it.id).hidden = !widoczny(it, s); });
+  });
+  ALL.forEach(it => {
+    const v = s[it.id], row = $('#row-' + it.id);
+    if (it.typ === 'licznik') {
+      $('#v-' + it.id).textContent = v;
+      row.querySelector('[data-d="-1"]').disabled = v <= it.min;
+      row.querySelector('[data-d="1"]').disabled = v >= it.max;
+    } else if (it.typ === 'przelacznik') {
+      row.querySelector('.tog').setAttribute('aria-checked', String(!!v));
+    } else if (it.typ === 'wybor') {
+      row.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === v)));
+    } else if (it.typ === 'suwak') {
+      const r = $('#r-' + it.id), poz = it.wartosci ? najblizszy(it, v) : v, t = v === 0 && it.zero ? it.zero : `${v} ${it.jedn}`;
+      if (+r.value !== poz) r.value = poz;
+      r.style.setProperty('--p', ((poz - r.min) / (r.max - r.min) * 100).toFixed(1) + '%');
+      $('#v-' + it.id).textContent = t;
+      r.setAttribute('aria-valuetext', t);
+    }
+    if (it.notka) $('#n-' + it.id).textContent = it.notka(v, s);
+    if (edytowany !== it.id) {
+      const c = cenaHTML(it, s), p = $('#p-' + it.id);
+      const html = RABATY && c.edyt ? `<button type="button" class="pedit" data-edit="${it.id}" title="Kliknij, żeby zmienić cenę">${c.h}</button>` : c.h;
+      if (p.dataset.h !== html) { p.innerHTML = html; p.dataset.h = html; }
+      p.classList.toggle('off', c.off);
+    }
+  });
+  $('#total').textContent = fmt(w.suma);
+  $('#mtotal').textContent = fmt(w.suma);
+  const rabat = w.sumaR - w.suma;
+  $('#was').hidden = $('#rabatInfo').hidden = !(rabat > 0);
+  $('#wasKw').textContent = fmt(w.sumaR);
+  $('#rabatKw').textContent = '−' + fmt(rabat);
+  const g = {'Ekipa': 0, 'Film': 0, 'Zdjęcia': 0, 'Dodatki': 0};
+  w.linie.forEach(l => { if (l.grupa) g[l.grupa] += l.f; });
+  const dodatnie = Object.entries(g).filter(([, x]) => x > 0);
+  const razem = dodatnie.reduce((a, [, x]) => a + x, 0) || 1;
+  $('#bar').innerHTML = dodatnie.map(([k, x]) => `<i style="width:${(x / razem * 100).toFixed(2)}%;background:${KOLORY[k]}" title="${k}"></i>`).join('');
+  $('#legend').innerHTML = dodatnie.map(([k, x]) => `<li><span class="dot" style="background:${KOLORY[k]}"></span>${k}<b>${fmt(x)}</b></li>`).join('');
+  $('#lines').innerHTML = w.linie.map(l => {
+    if (l.rabat) return `<li class="rab"><span>${l.nazwa}</span><span>${fmt(l.f)}</span></li>`;
+    if (l.txt) return `<li class="zero"><span>${l.nazwa}</span><span>${l.txt}</span></li>`;
+    const stara = l.o && l.f < l.k ? `<s>${fmt(l.k)}</s>` : '';
+    const cena = l.o ? `<span class="nowa">${l.f === 0 ? 'gratis' : fmt(l.f)}</span>` : fmt(l.f);
+    return `<li><span>${l.nazwa}</span><span>${stara}${cena}</span></li>`;
+  }).join('');
+  $('#incl').innerHTML = wCenie(s).map(t => `<li>${t}</li>`).join('');
+  const body = 'Dzień dobry,\n\ndata ślubu: \nmiejsce: \n\n' + tekst(w, true);
+  $('#mail').href = `mailto:${U.email}?subject=${encodeURIComponent('Wycena ślubu: zapytanie o termin')}&body=${encodeURIComponent(body)}`;
+  zapisz();
+}
+
+function zmiana(fn) { fn(); aktywny = null; update(); }
+
+function fokusCeny(id) { const b = $(`#p-${id} .pedit`); if (b) b.focus(); }
+function edytuj(id) {
+  const it = POZ[id];
+  edytowany = id;
+  const p = $('#p-' + id);
+  p.classList.remove('off');
+  p.dataset.h = '';
+  p.innerHTML = `<input class="pin" id="pin-${id}" inputmode="numeric" autocomplete="off" value="${biezaca(it)}" aria-label="Nowa cena w zł: ${esc(it.nazwa)}">`;
+  const inp = $('#pin-' + id);
+  inp.focus();
+  inp.select();
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); zatwierdz(id, inp.value, true); }
+    else if (e.key === 'Escape') { e.preventDefault(); edytowany = null; update(); fokusCeny(id); }
+  });
+  inp.addEventListener('blur', () => zatwierdz(id, inp.value, false));
+}
+function zatwierdz(id, raw, fokus) {
+  if (edytowany !== id) return;
+  edytowany = null;
+  const it = POZ[id], cyfry = String(raw).split(/[.,]/)[0].replace(/\D/g, '');
+  if (cyfry === '' || Number(cyfry) === baza(it, s)) delete rab[id];
+  else rab[id] = {sig: podpis(it, s), cena: Math.min(Number(cyfry), 999999)};
+  update();
+  if (fokus) fokusCeny(id);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.type === 'submit') return;
+  if (b.id === 'copy') { kopiuj(); return; }
+  if (b.id === 'pdf') { zapiszPdf(); return; }
+  if (b.id === 'czyscRabaty') { edytowany = null; rab = {}; rabCalTxt = ''; $('#rabCal').value = ''; update(); return; }
+  if (b.dataset.edit) { edytuj(b.dataset.edit); return; }
+  if (b.dataset.info) { const id = b.dataset.info; if ($('#info-' + id).hidden) pokazInfo(id); else schowajInfo(id); return; }
+  if (b.dataset.pak) { const p = PAKIETY.find(x => x.id === b.dataset.pak); if (otwarty) schowajInfo(otwarty); s = zPakietu(p); aktywny = p.id; update(); return; }
+  if (b.dataset.zakres) { zmiana(() => { s.zakres = b.dataset.zakres; }); return; }
+  const it = POZ[b.dataset.id];
+  if (!it) return;
+  const przed = s[it.id];
+  if (b.dataset.d) zmiana(() => { s[it.id] = clamp(s[it.id] + Number(b.dataset.d), it.min, it.max); });
+  else if (it.typ === 'przelacznik') zmiana(() => { s[it.id] = !s[it.id]; });
+  else if (it.typ === 'wybor') zmiana(() => { s[it.id] = b.dataset.v; });
+  // po wybraniu usługi od razu pokazujemy wskazówkę, po odznaczeniu ją chowamy
+  const po = s[it.id];
+  if (!it.info) return;
+  let wl = false, wyl = false;
+  if (it.typ === 'przelacznik') { wl = !przed && po; wyl = przed && !po; }
+  else if (it.typ === 'licznik') { wl = przed === it.min && po > przed; wyl = po === it.min && przed > po; }
+  else if (it.typ === 'wybor') { const pierwsza = it.opcje[0][0]; wl = przed === pierwsza && po !== pierwsza; wyl = po === pierwsza && przed !== pierwsza; }
+  if (wl) pokazInfo(it.id); else if (wyl && otwarty === it.id) schowajInfo(it.id);
+});
+
+document.addEventListener('input', e => {
+  const r = e.target;
+  if (r.type !== 'range' || !POZ[r.dataset.id]) return;
+  const it = POZ[r.dataset.id];
+  zmiana(() => {
+    s[it.id] = it.wartosci ? it.wartosci[Number(r.value)] : Number(r.value);
+    if (s.retusz > s.zdjecia) s.retusz = s.zdjecia;
+  });
+});
+
+if (RABATY) {
+  $('#ownbar').hidden = false;
+  $('#rabcalBox').hidden = false;
+  $('#rabCal').value = rabCalTxt;
+  $('#rabCal').addEventListener('input', e => { rabCalTxt = e.target.value.slice(0, 12); update(); });
+}
+
+async function kopiuj() {
+  const t = tekst(licz(s)), st = $('#status');
+  try { await navigator.clipboard.writeText(t); st.textContent = 'Skopiowane. Wklejcie wycenę w wiadomości do nas.'; return; } catch (e) {}
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+  st.textContent = ok ? 'Skopiowane. Wklejcie wycenę w wiadomości do nas.' : 'Nie udało się skopiować. Zaznaczcie listę „Co wybraliście” i skopiujcie ją ręcznie.';
+}
+
+// PDF: osobna, czysta karta wyceny. Przycisk od razu pobiera z niej plik; html2pdf wczytujemy
+// dopiero po kliknięciu, a gdy się nie wczyta, otwieramy okno drukowania. Ctrl+P też drukuje samą kartę.
+const PDF_LIB = 'https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js';
+const PDF_SRI = 'sha256-lWPEXwMhecc0VCk6ZJkp5g/CTAWjJuirKBHPqPJcNgc=';
+const tytulStrony = document.title;
+function nazwaPliku() {
+  const d = new Date(), dwa = n => String(n).padStart(2, '0');
+  return `Wycena ślubna ${d.getFullYear()}-${dwa(d.getMonth() + 1)}-${dwa(d.getDate())}`;
+}
+function kartaHTML(doPliku) {
+  const w = licz(s);
+  const data = new Date().toLocaleDateString('pl-PL', {day: 'numeric', month: 'long', year: 'numeric'});
+  const wiersz = (kl, n, c) => `<div class="d-tr${kl ? ' ' + kl : ''}"><span class="d-n">${n}</span><span class="d-c">${c}</span></div>`;
+  const wiersze = w.linie.map(l => {
+    if (l.rabat) return wiersz('d-rab', l.nazwa, fmt(l.f));
+    if (l.txt) return wiersz('d-zero', l.nazwa, l.txt);
+    const stara = l.o && l.f < l.k ? `<s>${fmt(l.k)}</s>` : '';
+    const cena = l.o ? `<b class="d-nowa">${l.f === 0 ? 'gratis' : fmt(l.f)}</b>` : fmt(l.f);
+    return wiersz('', l.nazwa, stara + cena);
+  }).join('');
+  const rabat = w.sumaR - w.suma;
+  const sumy = (rabat > 0 ? `<p><span>Cena regularna</span><s>${fmt(w.sumaR)}</s></p><p class="d-rabat"><span>Rabat dla Was</span><span>−${fmt(rabat)}</span></p>` : '') + `<p class="d-razem"><span>Razem</span><b>${fmt(w.suma)}</b></p>`;
+  return `<div class="karta${doPliku ? ' karta-pdf' : ''}"><header class="d-head"><p class="d-studio">${esc(U.studio)}</p><h1 class="d-tytul">Wycena ślubna</h1><p class="d-meta">Data wyceny: ${data} · Zakres: ${ZAKRESY[s.zakres]} · Ceny na sezon ${U.sezon}</p></header>`
+    + `<div class="d-tab"><div class="d-th"><span class="d-n">Usługa</span><span class="d-c">Cena</span></div>${wiersze}</div>`
+    + `<div class="d-sumy">${sumy}</div>`
+    + `<div class="d-incl"><h2>W cenie</h2><ul>${wCenie(s).map(t => `<li>${t}</li>`).join('')}</ul></div>`
+    + `<footer class="d-foot">Wycena orientacyjna. Ostateczną cenę potwierdzimy po rozmowie i sprawdzeniu terminu. Dojazd do 50 km w cenie.<br>${esc(U.studio)} · ${U.email} · tel. ${U.telefon}</footer></div>`;
+}
+function przygotujDruk() {
+  if ($('#app').hidden) { $('#druk').innerHTML = ''; return; }
+  $('#druk').innerHTML = kartaHTML();
+  document.title = nazwaPliku();
+}
+window.addEventListener('beforeprint', przygotujDruk);
+window.addEventListener('afterprint', () => { document.title = tytulStrony; });
+
+let pdfLib = null, pdfTrwa = false;
+function wczytajPdf() {
+  if (window.html2pdf) return Promise.resolve();
+  if (!pdfLib) pdfLib = new Promise((ok, zle) => {
+    const sc = document.createElement('script');
+    sc.src = PDF_LIB; sc.integrity = PDF_SRI; sc.crossOrigin = 'anonymous';
+    sc.onload = () => window.html2pdf ? ok() : zle(new Error('html2pdf'));
+    sc.onerror = () => { pdfLib = null; sc.remove(); zle(new Error('html2pdf')); };
+    document.head.appendChild(sc);
+  });
+  return pdfLib;
+}
+function opcjePdf(nazwa) {
+  return {margin: [14, 14, 14, 14], filename: nazwa + '.pdf', image: {type: 'jpeg', quality: 0.96},
+    html2canvas: {scale: 2, backgroundColor: '#ffffff', logging: false},
+    jsPDF: {unit: 'mm', format: 'a4', orientation: 'portrait'},
+    pagebreak: {mode: ['css'], avoid: ['.d-tr', '.d-head', '.d-sumy', '.d-incl', '.d-foot']}};
+}
+async function zapiszPdf() {
+  if (pdfTrwa) return;
+  pdfTrwa = true;
+  const st = $('#status'), btn = $('#pdf'), nazwa = nazwaPliku();
+  btn.setAttribute('aria-busy', 'true');
+  st.textContent = 'Przygotowujemy PDF…';
+  try {
+    await wczytajPdf();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    await window.html2pdf().set(opcjePdf(nazwa)).from(kartaHTML(true), 'string').save();
+    st.textContent = `Gotowe: plik „${nazwa}.pdf” jest w pobranych.`;
+  } catch (e) {
+    st.textContent = 'Otwieramy okno drukowania: jako drukarkę wybierzcie „Zapisz jako PDF”. Jeśli okno się nie pojawi, naciśnijcie Ctrl+P (na Macu Cmd+P).';
+    przygotujDruk();
+    window.print();
+  } finally {
+    pdfTrwa = false;
+    btn.removeAttribute('aria-busy');
+  }
+}
+
+function wpusc() { $('#gate').hidden = true; $('#app').hidden = false; document.body.classList.add('app-on'); update(); }
+let wpuszczony = false;
+try { wpuszczony = sessionStorage.getItem('wycena-ok') === '1'; } catch (e) {}
+if (!U.haslo || wpuszczony) wpusc();
+$('#gateForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if ($('#haslo').value.trim().toLowerCase() === U.haslo.toLowerCase()) {
+    try { sessionStorage.setItem('wycena-ok', '1'); } catch (er) {}
+    wpusc();
+  } else {
+    $('#gateErr').textContent = 'To nie to hasło. Sprawdźcie wiadomość od nas.';
+  }
+});
+}
+</script>
+</body>
+</html>
