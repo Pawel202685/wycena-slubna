@@ -286,17 +286,19 @@ html,body{background:#fff}
 /* ===== USTAWIENIA: tu zmieniacie hasło, kontakt i ceny =====
    Ceny w zł dla pary. Hasło tylko zasłania stronę: kto zajrzy w jej kod, ominie je.
    Prawdziwą ochronę daje hasło na folder w panelu hostingu; wtedy tutaj wpiszcie haslo: ''.
-   Rabaty przy kliencie: dopiszcie do adresu strony ?rabaty (albo słowo z kluczRabatow),
-   np. pawelstec.eu/wycena/?rabaty. Wtedy każdą cenę można kliknąć i wpisać nową, 0 to gratis.
-   Bez tego dopisku ceny są tylko do odczytu. Rabaty działają do odświeżenia strony,
-   potem wracają ceny z cennika. Przycisk „Zapisz jako PDF” od razu pobiera plik PDF
+   Rabaty przy kliencie: na ekranie hasła wpiszcie hasloRabatow zamiast hasła dla par
+   albo dopiszcie do adresu strony ?rabaty (słowo z kluczRabatow), np. pawelstec.eu/wycena/?rabaty.
+   Wtedy każdą cenę można kliknąć i wpisać nową, 0 to gratis. Bez tego ceny są tylko do odczytu.
+   Tryb rabatów zostaje w tej karcie przeglądarki do jej zamknięcia. Wpisane rabaty działają
+   do odświeżenia strony, potem wracają ceny z cennika. Przycisk „Zapisz jako PDF” od razu pobiera plik PDF
    (bibliotekę html2pdf wczytuje z cdn.jsdelivr.net dopiero po kliknięciu). Gdy się nie uda,
    otwiera okno drukowania: tam jako drukarkę wybierzcie „Zapisz jako PDF”.
    Wskazówki przy usługach: info.co to opis, info.da to lista korzyści, info.kadry to lista
    przykładowych kadrów, info.foto to zdjęcie (nazwa pliku z folderZdjec albo pełny adres). */
 const U = {
   haslo: 'wesele2027',
-  kluczRabatow: 'rabaty',  // dopisek do adresu, który włącza zmianę cen
+  hasloRabatow: 'rabaty',  // Wasze hasło: wpisane zamiast hasła dla par włącza zmianę cen (musi być inne niż haslo)
+  kluczRabatow: 'rabaty',  // dopisek do adresu, który też włącza zmianę cen
   studio: 'Paweł Stec · fotografia i film ślubny',
   email: 'kontakt@pawelstec.eu',
   telefon: '+48 531 286 142',
@@ -521,7 +523,8 @@ const urlZdjecia = f => /^(https?:)?\/\//.test(f) || f.startsWith('/') ? f : U.f
 const cenaOpcji = (it, v) => { const o = it.opcje.find(x => x[0] === v); return o ? o[2] : 0; };
 const procTxt = v => String(v).replace('.', ',') + '%';
 const najblizszy = (it, v) => it.wartosci.reduce((b, x, i, a) => Math.abs(x - v) < Math.abs(a[b] - v) ? i : b, 0);
-const RABATY = (() => {
+let RABATY = (() => {
+  try { if (sessionStorage.getItem('wycena-rabaty') === '1') return true; } catch (e) {}
   const k = U.kluczRabatow;
   if (!k) return false;
   try { return new URLSearchParams(location.search).has(k) || decodeURIComponent(location.hash.slice(1)) === k; } catch (e) { return false; }
@@ -597,10 +600,19 @@ function biezaca(it) {
   const {f, o} = kwoty(it, s);
   return it.typ === 'przelacznik' ? (o ? o.cena : it.cena) : f;
 }
+// kwota w zł z tego, co ktoś wpisał: „2 500”, „2.500”, „2500 zł” → 2500, „2500,50” → 2500 (grosze pomijamy)
+function zlZTekstu(t) {
+  const c = String(t).replace(/[^\d.,]/g, ''), m = c.match(/^(.*?)[.,](\d{1,2})$/);
+  return (m ? m[1] : c).replace(/\D/g, '');
+}
 function czytajRabat(t) {
-  const m = String(t).replace(/\s/g, '').replace(',', '.').match(/(\d+(?:\.\d+)?)(%?)/);
-  if (!m || !(Number(m[1]) > 0)) return null;
-  return m[2] ? {proc: Math.min(Number(m[1]), 100)} : {zl: Math.round(Number(m[1]))};
+  t = String(t);
+  if (t.includes('%')) {
+    const m = t.replace(/\s/g, '').replace(',', '.').match(/(\d+(?:\.\d+)?)%/);
+    return m && Number(m[1]) > 0 ? {proc: Math.min(Number(m[1]), 100)} : null;
+  }
+  const zl = Number(zlZTekstu(t));
+  return zl > 0 ? {zl} : null;
 }
 
 function opisLinii(it, st) {
@@ -831,7 +843,7 @@ function edytuj(id) {
 function zatwierdz(id, raw, fokus) {
   if (edytowany !== id) return;
   edytowany = null;
-  const it = POZ[id], cyfry = String(raw).split(/[.,]/)[0].replace(/\D/g, '');
+  const it = POZ[id], cyfry = zlZTekstu(raw);
   if (cyfry === '' || Number(cyfry) === baza(it, s)) delete rab[id];
   else rab[id] = {sig: podpis(it, s), cena: Math.min(Number(cyfry), 999999)};
   update();
@@ -874,12 +886,14 @@ document.addEventListener('input', e => {
   });
 });
 
-if (RABATY) {
+function wlaczRabaty() {
+  RABATY = true;
   $('#ownbar').hidden = false;
   $('#rabcalBox').hidden = false;
   $('#rabCal').value = rabCalTxt;
-  $('#rabCal').addEventListener('input', e => { rabCalTxt = e.target.value.slice(0, 12); update(); });
 }
+$('#rabCal').addEventListener('input', e => { rabCalTxt = e.target.value.slice(0, 12); update(); });
+if (RABATY) wlaczRabaty();
 
 async function kopiuj() {
   const t = tekst(licz(s)), st = $('#status');
@@ -972,10 +986,14 @@ function wpusc() { $('#gate').hidden = true; $('#app').hidden = false; document.
 let wpuszczony = false;
 try { wpuszczony = sessionStorage.getItem('wycena-ok') === '1'; } catch (e) {}
 if (!U.haslo || wpuszczony) wpusc();
+// hasło dla par wpuszcza do wyceny, Wasze hasło (hasloRabatow) od razu włącza też zmianę cen
+const pasuje = (wpis, h) => !!h && wpis === String(h).trim().toLowerCase();
 $('#gateForm').addEventListener('submit', e => {
   e.preventDefault();
-  if ($('#haslo').value.trim().toLowerCase() === U.haslo.toLowerCase()) {
-    try { sessionStorage.setItem('wycena-ok', '1'); } catch (er) {}
+  const wpis = $('#haslo').value.trim().toLowerCase(), wlasciciel = pasuje(wpis, U.hasloRabatow);
+  if (wlasciciel || pasuje(wpis, U.haslo)) {
+    try { sessionStorage.setItem('wycena-ok', '1'); if (wlasciciel) sessionStorage.setItem('wycena-rabaty', '1'); } catch (er) {}
+    if (wlasciciel) wlaczRabaty();
     wpusc();
   } else {
     $('#gateErr').textContent = 'To nie to hasło. Sprawdźcie wiadomość od nas.';
