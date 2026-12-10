@@ -286,17 +286,19 @@ html,body{background:#fff}
 /* ===== USTAWIENIA: tu zmieniacie hasło, kontakt i ceny =====
    Ceny w zł dla pary. Hasło tylko zasłania stronę: kto zajrzy w jej kod, ominie je.
    Prawdziwą ochronę daje hasło na folder w panelu hostingu; wtedy tutaj wpiszcie haslo: ''.
-   Rabaty przy kliencie: na ekranie hasła wpiszcie hasloRabatow zamiast hasła dla par
-   albo dopiszcie do adresu strony ?rabaty (słowo z kluczRabatow), np. pawelstec.eu/wycena/?rabaty.
-   Wtedy każdą cenę można kliknąć i wpisać nową, 0 to gratis. Bez tego ceny są tylko do odczytu.
-   Tryb rabatów zostaje w tej karcie przeglądarki do jej zamknięcia. Wpisane rabaty działają
-   do odświeżenia strony, potem wracają ceny z cennika. Przycisk „Zapisz jako PDF” od razu pobiera plik PDF
+   Zmiana cen: przy cenyDoZmiany: true każdy, kto wpisze hasło, może kliknąć cenę i wpisać nową,
+   0 to gratis (tak wyceniacie razem z parą). Gdy pary będą klikać same, ustawcie cenyDoZmiany: false.
+   Wtedy ceny są tylko do odczytu, a zmianę włączacie, wpisując na ekranie hasła hasloRabatow zamiast
+   hasła dla par albo dopisując do adresu ?rabaty (słowo z kluczRabatow), np. pawelstec.eu/wycena/?rabaty;
+   ten tryb zostaje w karcie przeglądarki do jej zamknięcia. Wpisane rabaty działają do odświeżenia
+   strony, potem wracają ceny z cennika. Przycisk „Zapisz jako PDF” od razu pobiera plik PDF
    (bibliotekę html2pdf wczytuje z cdn.jsdelivr.net dopiero po kliknięciu). Gdy się nie uda,
    otwiera okno drukowania: tam jako drukarkę wybierzcie „Zapisz jako PDF”.
    Wskazówki przy usługach: info.co to opis, info.da to lista korzyści, info.kadry to lista
    przykładowych kadrów, info.foto to zdjęcie (nazwa pliku z folderZdjec albo pełny adres). */
 const U = {
   haslo: 'wesele2027',
+  cenyDoZmiany: true,      // true: po wpisaniu hasła każdą cenę można zmienić; false: tylko po haśle hasloRabatow albo z ?rabaty
   hasloRabatow: 'rabaty',  // Wasze hasło: wpisane zamiast hasła dla par włącza zmianę cen (musi być inne niż haslo)
   kluczRabatow: 'rabaty',  // dopisek do adresu, który też włącza zmianę cen
   studio: 'Paweł Stec · fotografia i film ślubny',
@@ -524,6 +526,7 @@ const cenaOpcji = (it, v) => { const o = it.opcje.find(x => x[0] === v); return 
 const procTxt = v => String(v).replace('.', ',') + '%';
 const najblizszy = (it, v) => it.wartosci.reduce((b, x, i, a) => Math.abs(x - v) < Math.abs(a[b] - v) ? i : b, 0);
 let RABATY = (() => {
+  if (U.cenyDoZmiany) return true;
   try { if (sessionStorage.getItem('wycena-rabaty') === '1') return true; } catch (e) {}
   const k = U.kluczRabatow;
   if (!k) return false;
